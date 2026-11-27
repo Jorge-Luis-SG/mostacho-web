@@ -433,7 +433,8 @@
     "contacto": {
       "title": "Contact us!",
       "intro": "Hi Mostacho! I'd like information for my event:",
-      "submit": "Send via WhatsApp",
+      "submit": "Send request",
+      "openEmail": "Open my email app",
       "fields": {
         "nombre": {
           "label": "Name"

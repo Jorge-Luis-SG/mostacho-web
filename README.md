@@ -163,8 +163,12 @@ y los estilos en `src/styles/animations.css`.
 Para un dominio propio: `SITE_URL=https://midominio.com BASE_PATH=/ npm run build:pages`.
 
 ### Formulario de contacto
-Al enviar, abre WhatsApp con los datos ya escritos (no necesita servidor). El número está en
-`site.json` → `contact.whatsapp`, con código de país y sin `+` ni espacios: `593991234567`.
+Para activar «Enviar solicitud», crea un formulario en [Formspree](https://formspree.io/html/) con el buzón que recibirá
+las consultas. Copia el identificador de su enlace público (`https://formspree.io/f/IDENTIFICADOR`) en
+`contact.formspreeId` del `site.json` de cada país que use ese buzón. El sitio enviará los campos por POST desde el navegador.
+
+Sin ese identificador, «Abrir mi correo» prepara un borrador para `contact.email` en la aplicación de correo del visitante.
+El visitante debe pulsar Enviar allí. El icono de WhatsApp prepara los mismos datos para `contact.whatsapp`.
 
 ---
 

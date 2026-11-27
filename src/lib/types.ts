@@ -185,7 +185,7 @@ export interface LandingConfig {
   assetsFrom?: string;
   route?: string;
   logo: string;
-  contact: { whatsapp: string; email?: string };
+  contact: { whatsapp: string; email?: string; formspreeId?: string };
   /** Icono del botón Contactar de la cabecera (img/). Por defecto icon-whatsapp-black.png */
   ctaIcon?: string;
   social: Partial<Record<Network, string>>;

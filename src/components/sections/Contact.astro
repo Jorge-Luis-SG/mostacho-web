@@ -1,9 +1,6 @@
 ---
-/**
- * Formulario de contacto. Sin servidor: al enviar, abre WhatsApp con los datos ya escritos.
- * Si más adelante quieres enviarlo por email (Formspree, Netlify Forms…), solo cambia el script.
- */
 import SectionShell from '../layout/SectionShell.astro';
+import Button from '../ui/Button.astro';
 import SocialLinks from '../ui/SocialLinks.astro';
 import type { ContactSection } from '../../lib/types';
 import type { LandingContext } from '../../lib/context';
@@ -18,6 +15,11 @@ const { section, text, ctx } = Astro.props;
 const { config, ui } = ctx;
 const titleId = `${section.id}-title`;
 const socialUrls = { ...config.social, whatsapp: ctx.whatsapp };
+const email = config.contact.email?.trim();
+const formId = config.contact.formspreeId?.trim();
+const subject = `${ui.logoAlt} · ${ctx.site} (${ctx.lang})`;
+const draft = email ? `mailto:${email}?subject=${encodeURIComponent(subject)}` : undefined;
+const action = formId ? `https://formspree.io/f/${encodeURIComponent(formId)}` : draft;
 ---
 
 <SectionShell id={section.id} site={ctx.site} space={section.space} background={section.background} decor={section.decor} labelledby={titleId} class="contact-shell">
@@ -25,11 +27,15 @@ const socialUrls = { ...config.social, whatsapp: ctx.whatsapp };
     <form
       id={`${section.id}-form`}
       class="contact__form"
+      method="post"
+      action={action}
+      enctype={!formId && draft ? 'text/plain' : undefined}
       data-contact-form
-      data-phone={config.contact.whatsapp.replace(/\D/g, '')}
+      data-phone={config.contact.whatsapp}
       data-intro={text.intro}
       aria-labelledby={titleId}
     >
+      {formId && <input type="hidden" name="subject" value={subject} />}
       {
         section.fields.map((field) => {
           const f = text.fields[field.id];
@@ -54,8 +60,9 @@ const socialUrls = { ...config.social, whatsapp: ctx.whatsapp };
           );
         })
       }
-      <!-- Sin botón visible (como en el diseño): Enter envía, y el icono de WhatsApp de la derecha también -->
-      <button type="submit" class="sr-only" tabindex="-1">{text.submit}</button>
+      <div class="contact__actions">
+        <Button type="submit">{!formId && draft ? text.openEmail : text.submit}</Button>
+      </div>
     </form>
 
     <div class="contact__aside">
@@ -66,25 +73,30 @@ const socialUrls = { ...config.social, whatsapp: ctx.whatsapp };
 </SectionShell>
 
 <script>
+  import { whatsappLink } from '../../lib/links';
+
   document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (!form.reportValidity()) return;
+    function openContactApp(event: Event) {
       const lines = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-label]'))
         .filter((el) => el.value.trim())
         .map((el) => `• ${el.dataset.label}: ${el.value.trim()}`);
-      const message = [form.dataset.intro, ...lines].join('\n');
-      window.open(`https://wa.me/${form.dataset.phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
-    });
-
-    // El icono de WhatsApp de la sección envía el formulario si se ha rellenado algo
-    const wa = form.closest('section')?.querySelector<HTMLAnchorElement>('.social__link--whatsapp');
-    wa?.addEventListener('click', (event) => {
-      const filled = Array.from(form.querySelectorAll<HTMLInputElement>('[data-label]')).some((el) => el.value.trim());
-      if (!filled) return;
+      if (event.type === 'click' && !lines.length) return;
       event.preventDefault();
-      form.requestSubmit();
-    });
+      if (!form.reportValidity()) return;
+      const message = [form.dataset.intro, ...lines].join('\n');
+      if (event.type === 'submit' && form.action.startsWith('mailto:')) {
+        window.location.href = `${form.action}&body=${encodeURIComponent(message)}`;
+      } else {
+        window.open(whatsappLink(form.dataset.phone!, message), '_blank', 'noopener');
+      }
+    }
+
+    if (!form.hasAttribute('action') || form.action.startsWith('mailto:')) {
+      form.addEventListener('submit', openContactApp);
+    }
+
+    const wa = form.closest('section')?.querySelector<HTMLAnchorElement>('.social__link--whatsapp');
+    wa?.addEventListener('click', openContactApp);
   });
 </script>
 
@@ -103,6 +115,7 @@ const socialUrls = { ...config.social, whatsapp: ctx.whatsapp };
     align-content: start;
   }
   .field { display: grid; gap: clamp(0.6rem, calc(0.6 * var(--u)), 1.2rem); }
+  .contact__actions { grid-column: 1 / -1; }
   .field--wide { grid-column: 1 / -1; }
   label { font-family: var(--font-ui); font-size: clamp(1.5rem, calc(1.3 * var(--u)), 2.5rem); font-weight: 300; line-height: 1.1; }
   input, textarea {

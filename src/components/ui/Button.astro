@@ -2,27 +2,28 @@
 import Icon from './Icon.astro';
 import { isExternal } from '../../lib/links';
 
-interface Props {
-  href: string;
+type Props = ({ href: string; type?: never } | { href?: never; type: 'submit' }) & {
   variant?: 'primary' | 'whatsapp';
   size?: 'md' | 'lg';
   icon?: 'whatsapp';
   class?: string;
-}
+};
 
-const { href, variant = 'primary', size = 'md', icon, class: className } = Astro.props;
-const external = isExternal(href);
+const { href, type, variant = 'primary', size = 'md', icon, class: className } = Astro.props;
+const Tag = type === 'submit' ? 'button' : 'a';
+const external = href && isExternal(href);
 ---
 
-<a
+<Tag
   href={href}
+  type={type}
   class:list={['btn', `btn--${variant}`, `btn--${size}`, className]}
   target={external ? '_blank' : undefined}
   rel={external ? 'noopener' : undefined}
 >
   {Astro.slots.has('icon') ? <span class="btn__icon"><slot name="icon" /></span> : icon && <Icon name={icon} size={size === 'lg' ? 50 : 24} class="btn__icon" />}
   <span><slot /></span>
-</a>
+</Tag>
 
 <style>
   .btn {

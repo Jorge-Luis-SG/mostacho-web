@@ -433,7 +433,8 @@
     "contacto": {
       "title": "¡Contáctanos!",
       "intro": "¡Hola Mostacho! Quiero información para mi evento:",
-      "submit": "Enviar por WhatsApp",
+      "submit": "Enviar solicitud",
+      "openEmail": "Abrir mi correo",
       "fields": {
         "nombre": {
           "label": "Nombre"

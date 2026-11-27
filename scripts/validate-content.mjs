@@ -167,7 +167,7 @@ for (const site of sites) {
           }
           break;
         case 'contact':
-          ['title', 'intro', 'submit'].forEach((k) => requireText(site, lang, t, `${base}.${k}`));
+          ['title', 'intro', 'submit', 'openEmail'].forEach((k) => requireText(site, lang, t, `${base}.${k}`));
           for (const f of s.fields) requireText(site, lang, t, `${base}.fields.${f.id}.label`);
           break;
         default:
